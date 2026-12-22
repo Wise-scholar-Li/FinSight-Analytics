@@ -1,0 +1,38 @@
+# 公开仓库忽略规则（由 export-public.mjs 生成）
+# 发布资产走 GitHub Release 附件，不入库
+*.zip
+*.bin
+*.7z
+releases/
+
+# 任何形式的开发工程残留
+opencode-webui-source/
+node_modules/
+.venv/
+venv/
+/build/
+/dist/
+/data/
+/history/
+/proj-design/
+/release/scripts/
+/driver/tests/
+
+# 密钥与本地配置
+config/secrets/
+config/defaults/models.json
+.env
+.env.*
+*.key
+secrets.json
+
+# 缓存与临时文件
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
