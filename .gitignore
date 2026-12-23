@@ -21,6 +21,8 @@ config/secrets/
 config/defaults/models.json
 .env
 .env.*
+!.env.example
+!config/examples/.env.example
 *.key
 secrets.json
 

@@ -3,8 +3,8 @@
 > 本目录由 `release/scripts/export-public.mjs` 从**私有开发工程**按白名单导出，**不是**开发工作树。
 > 私有开发工程（含 `opencode-webui-source/`、测试、构建缓存、运行数据、Git 历史）**不随本仓库公开**。
 
-- **来源 commit**：`aee6f93b0fa216f8ee1060a72f9881ae0a14a858`（分支 `master`）
-- **导出时间**：2026-12-23T00:36:51.610Z
+- **来源 commit**：`75f37dc71f110e214ffda0111d1b413e05616d9f`（分支 `master`）
+- **导出时间**：2026-12-23T00:37:15.559Z
 - **文件数**：138
 - **总体积**：1.27 MB
 - **发行包**：`FinSight-2.1.0-Windows-x64.zip` 作为 GitHub Release 附件分发，**不入 Git**（见 `SHA256SUMS.txt`）
