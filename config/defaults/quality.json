@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "config_id": "quality-default-2026-11-18",
+  "asof": {
+    "max_lag_days": 1,
+    "use_trading_calendar": true
+  },
+  "freshness": {
+    "max_age_minutes": 120,
+    "require_metadata": true
+  },
+  "datasets": {
+    "market_level": {
+      "required": true,
+      "core": true,
+      "aliases": [
+        "market-level"
+      ]
+    },
+    "financial_indicators": {
+      "required": true,
+      "core": false
+    },
+    "industry_class": {
+      "required": false,
+      "core": false
+    },
+    "valuation": {
+      "required": false,
+      "core": false
+    },
+    "moneyflow": {
+      "required": false,
+      "core": false
+    },
+    "limit_moves": {
+      "required": false,
+      "core": false
+    },
+    "financial_statements": {
+      "required": false,
+      "core": false
+    }
+  },
+  "modules": {
+    "market_trend": {
+      "requires": [
+        "market_level"
+      ]
+    },
+    "fundamental": {
+      "requires": [
+        "financial_indicators"
+      ]
+    },
+    "industry_cmp": {
+      "requires": [
+        "industry_class"
+      ],
+      "on_missing": "skip"
+    },
+    "valuation_cmp": {
+      "requires": [
+        "valuation"
+      ],
+      "on_missing": "degrade"
+    },
+    "flow_trend": {
+      "requires": [
+        "moneyflow"
+      ],
+      "on_missing": "degrade"
+    },
+    "risk_review": {
+      "requires": [
+        "financial_indicators"
+      ],
+      "on_missing": "degrade"
+    }
+  }
+}

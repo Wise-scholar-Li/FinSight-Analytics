@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "note": "FinSight 分层记忆体种子定义：用户规则 / 功能需求 / 规则-需求桥接 / 财经数据资产。由 memory-db.mjs sync 物化到 system/memory/store/memory.db；权威规则原文仍在 source_path 指向的文件中。",
+  "user_rules": [
+    {
+      "rule_id": "UR-001",
+      "title": "金融研究强制走统一入口",
+      "rule_text": "任何金融研究、历史研究、行业、市场、主题、多股需求都必须执行 entry.mjs --task，不得凭记忆或旧报告作答；汇报必须原样转述 status / runId / report / warnings。",
+      "rule_type": "constraint",
+      "source_path": "AGENTS.md",
+      "source_anchor": "3. 本项目的自有部分",
+      "authority": "user",
+      "status": "active"
+    },
+    {
+      "rule_id": "UR-002",
+      "title": "真实数据优先与不确定性显式标注",
+      "rule_text": "数据必须真实获取、真实使用、真实输出；缺失、估算、proxy、冲突、低置信度必须显式标注；允许不确定，不允许数据逻辑断链或伪造完整。",
+      "rule_type": "constraint",
+      "source_path": "system/rules/fin-review-policy.md",
+      "source_anchor": "2.2 真实数据优先 / 2.3 不确定性允许存在，但必须明确标注",
+      "authority": "user",
+      "status": "active"
+    },
+    {
+      "rule_id": "UR-003",
+      "title": "数据逻辑闭环与七段审核报告",
+      "rule_text": "研究链路必须完成获取→校验→处理→指标→分析→报告→归档七环闭合；每轮输出七段审核报告并给出 PASS / PASS_WITH_WARNINGS / PARTIAL / BLOCKED 判定，不得把 PARTIAL 包装成 PASS。",
+      "rule_type": "review",
+      "source_path": "system/rules/fin-review-policy.md",
+      "source_anchor": "2.4 数据逻辑闭环（最高业务标准） / 7. 每轮必须输出的审核报告",
+      "authority": "user",
+      "status": "active"
+    },
+    {
+      "rule_id": "UR-004",
+      "title": "中文输出与格式规范",
+      "rule_text": "默认中文输出、结论先行；并列条目使用编号列表、矩阵使用 Markdown 表格、关键数字加粗、板块用分隔线、禁止 ASCII 边框。",
+      "rule_type": "preference",
+      "source_path": "system/aios/rules/output-policy.md",
+      "source_anchor": "输出格式规范（列表 vs 表格） / 视觉语言（全局强制）",
+      "authority": "user",
+      "status": "active"
+    },
+    {
+      "rule_id": "UR-005",
+      "title": "非必要 MCP / 技能 / 插件默认关闭",
+      "rule_text": "非必要 MCP、技能、插件默认全部关闭，仅按当前会话真实需要开启；开启失败必须明确提示用户，不得静默忽略。",
+      "rule_type": "constraint",
+      "source_path": "AGENTS.md",
+      "source_anchor": "3.1 默认关闭的能力（MCP / 技能 / 插件 · 省 token 规则）",
+      "authority": "user",
+      "status": "active"
+    },
+    {
+      "rule_id": "UR-006",
+      "title": "记忆体单一根目录",
+      "rule_text": "记忆体机制、配置、数据全部收敛在 system/memory/，不在其他目录新增第二套记忆文件或目录；data/memory 与 data/knowledge 已废弃。",
+      "rule_type": "constraint",
+      "source_path": "AGENTS.md",
+      "source_anchor": "3.2 记忆体使用（system/memory/ · 单一根）",
+      "authority": "user",
+      "status": "active"
+    },
+    {
+      "rule_id": "UR-007",
+      "title": "财经核心数据禁止删除",
+      "rule_text": "data/market/**、data/financial/**、data/evidence/** 及正式研究 run / 归档 / ingest 属于保护清单，任何清理规则不得删除；清理器默认 dry-run，--apply 前必须先备份。",
+      "rule_type": "constraint",
+      "source_path": "data/CLEANUP-RULES.md",
+      "source_anchor": "3. 保护清单（任何规则都不得删除） / 4. 执行与安全流程",
+      "authority": "user",
+      "status": "active"
+    },
+    {
+      "rule_id": "UR-008",
+      "title": "用户规则写入权仅属于用户",
+      "rule_text": "analysts/governance 下的用户目标、补充、审核与需求裁决写入权仅属于用户；AI 只读，代录必须标注来源与日期且以 project-authority §1.1 为最高授权。",
+      "rule_type": "decision",
+      "source_path": "analysts/governance/user-goal.md",
+      "source_anchor": "文件头 · 写入权与权威声明",
+      "authority": "user",
+      "status": "active"
+    },
+    {
+      "rule_id": "UR-009",
+      "title": "真实运行验证优先于文档与方案",
+      "rule_text": "每轮需在冻结范围内做真实业务增量并用真实数据与真实入口验证；不得以加配置、加注册表、加测试、加文档代替业务交付。",
+      "rule_type": "goal",
+      "source_path": "system/rules/fin-review-policy.md",
+      "source_anchor": "2.1 业务能力优先 / 5. 每轮固定流程 + 轮次约束",
+      "authority": "user",
+      "status": "active"
+    }
+  ],
+  "feature_requirements": [
+    {
+      "req_id": "FR-001",
+      "feature_key": "research-entry",
+      "title": "统一研究入口",
+      "requirement": "六类研究（个股/多股/行业/市场/主题/历史）统一经 driver/interfaces/entry.mjs --task 路由到既有引擎，并返回统一结果契约。",
+      "acceptance": "route 命中；runId / status / report / warnings 可追溯；研究引擎未被复制。",
+      "priority": "P0",
+      "status": "active",
+      "owner_area": "driver/interfaces/entry.mjs",
+      "source_path": "AGENTS.md"
+    },
+    {
+      "req_id": "FR-002",
+      "feature_key": "quick-tools-model",
+      "title": "快捷工具三组件与官方模型复用",
+      "requirement": "模型选择、模型配置、执行金融研究三组件横向并排；模型与 Variant 交互复用 OpenCode 官方组件与会话状态，执行仍走原任务链路。",
+      "acceptance": "官方 Provider/Model 选择与 Variant 联动生效；真实会话模型改变；页面刷新保持；窄屏自适应；真实研究回归通过。",
+      "priority": "P0",
+      "status": "done",
+      "owner_area": "webui/index.html",
+      "source_path": "webui/index.html"
+    },
+    {
+      "req_id": "FR-003",
+      "feature_key": "report-manifest",
+      "title": "最新报告清单自动刷新",
+      "requirement": "entry.mjs 研究完成后自动按最新产物刷新最近生成信息与报告文件清单，同时保留 fs_report 7 件整链清单。",
+      "acceptance": "归档包含真实 report_files；面板按时间选择最新研究/整链 manifest；文件卡片指向真实产物且可打开。",
+      "priority": "P0",
+      "status": "done",
+      "owner_area": "webui/index.html; driver/archive/archive.mjs",
+      "source_path": "webui/index.html"
+    },
+    {
+      "req_id": "FR-004",
+      "feature_key": "memory-framework",
+      "title": "分层记忆体与需求桥接",
+      "requirement": "把用户规则、功能需求数据库、规则-需求桥接表、财经数据保留登记分开存储，并提供同步与审计命令。",
+      "acceptance": "SQLite 表结构存在；同步成功；审计通过；memory-brief 输出分层摘要；旧 L1 facts 不再混放规则与偏好。",
+      "priority": "P0",
+      "status": "active",
+      "owner_area": "system/memory/",
+      "source_path": "system/memory/README.md"
+    },
+    {
+      "req_id": "FR-005",
+      "feature_key": "financial-retention",
+      "title": "财经数据保持",
+      "requirement": "data/market、data/financial、data/evidence 与正式研究/归档/ingest 等核心数据按保留策略保护，清理器不得删除。",
+      "acceptance": "retention 表登记资产与策略；审计校验资产存在且保护规则命中；cleanup-data dry-run 不包含受保护路径。",
+      "priority": "P0",
+      "status": "active",
+      "owner_area": "system/memory/; data/CLEANUP-RULES.md; driver/maintenance/cleanup-data.mjs",
+      "source_path": "data/CLEANUP-RULES.md"
+    },
+    {
+      "req_id": "FR-006",
+      "feature_key": "report-chain",
+      "title": "整链 7 件报告",
+      "requirement": "fs_report.mjs 基于数据脚本段与视角 skill 生成 7 件核心产物并写入 latest-report.json。",
+      "acceptance": "7/7 核心文件存在且 manifest ok；report-manifest.json 与 latest-report.json 可读。",
+      "priority": "P1",
+      "status": "active",
+      "owner_area": "driver/reporting/fs_report.mjs",
+      "source_path": "driver/reporting/fs_report.mjs"
+    },
+    {
+      "req_id": "FR-007",
+      "feature_key": "review-policy",
+      "title": "七段审核与交付四态",
+      "requirement": "每轮按 fin-review-policy 输出七段审核报告与四态判定，区分 PASS / PASS_WITH_WARNINGS / PARTIAL / BLOCKED。",
+      "acceptance": "七段齐全；包含 run_id 或产物路径、数据来源、逐环结论、存疑披露与单一明确判定依据。",
+      "priority": "P0",
+      "status": "active",
+      "owner_area": "system/rules/fin-review-policy.md",
+      "source_path": "system/rules/fin-review-policy.md"
+    }
+  ],
+  "rule_requirement_bridge": [
+    {
+      "link_id": "BR-001",
+      "rule_id": "UR-001",
+      "req_id": "FR-001",
+      "relation": "governs",
+      "evidence": "AGENTS.md §3; driver/interfaces/entry.mjs",
+      "note": "统一入口强制要求直接约束研究入口实现"
+    },
+    {
+      "link_id": "BR-002",
+      "rule_id": "UR-002",
+      "req_id": "FR-001",
+      "relation": "constrains",
+      "evidence": "driver/interfaces/entry.mjs shape()",
+      "note": "统一结果契约必须保留状态映射与 warnings，不美化状态"
+    },
+    {
+      "link_id": "BR-003",
+      "rule_id": "UR-002",
+      "req_id": "FR-003",
+      "relation": "verifies",
+      "evidence": "webui/index.html renderManifestView / buildResearchManifest",
+      "note": "清单只展示真实 report_files，不伪造缺失文件"
+    },
+    {
+      "link_id": "BR-004",
+      "rule_id": "UR-003",
+      "req_id": "FR-007",
+      "relation": "governs",
+      "evidence": "system/rules/fin-review-policy.md §4 / §7",
+      "note": "审核策略直接定义七段报告与四态判定"
+    },
+    {
+      "link_id": "BR-005",
+      "rule_id": "UR-003",
+      "req_id": "FR-003",
+      "relation": "verifies",
+      "evidence": "run 326aa35891a2; data/research/archive/index.jsonl",
+      "note": "报告清单刷新以真实研究 run 与归档文件闭环验收"
+    },
+    {
+      "link_id": "BR-006",
+      "rule_id": "UR-004",
+      "req_id": "FR-002",
+      "relation": "constrains",
+      "evidence": "webui/index.html quick-tools 布局与卡片样式",
+      "note": "三组件布局与文件清单遵循输出/视觉格式约束"
+    },
+    {
+      "link_id": "BR-007",
+      "rule_id": "UR-005",
+      "req_id": "FR-002",
+      "relation": "constrains",
+      "evidence": "opencode.json policies; AGENTS.md §3.1",
+      "note": "快捷工具仅在 WebUI 内复用官方组件，不新增后台能力或模型列表"
+    },
+    {
+      "link_id": "BR-008",
+      "rule_id": "UR-006",
+      "req_id": "FR-004",
+      "relation": "governs",
+      "evidence": "system/memory/README.md; system/memory/store/memory.db",
+      "note": "分层记忆数据库与种子/脚本全部位于 system/memory/ 单一根"
+    },
+    {
+      "link_id": "BR-009",
+      "rule_id": "UR-007",
+      "req_id": "FR-005",
+      "relation": "governs",
+      "evidence": "data/CLEANUP-RULES.md §3; driver/maintenance/cleanup-data.mjs PROTECTED_PREFIXES",
+      "note": "财经核心数据保护规则直接约束清理器"
+    },
+    {
+      "link_id": "BR-010",
+      "rule_id": "UR-008",
+      "req_id": "FR-007",
+      "relation": "constrains",
+      "evidence": "analysts/governance/project-authority.md; user-goal.md",
+      "note": "用户规则/审核结果不得由 AI 替用户改写"
+    },
+    {
+      "link_id": "BR-011",
+      "rule_id": "UR-009",
+      "req_id": "FR-006",
+      "relation": "verifies",
+      "evidence": "driver/reporting/fs_report.mjs; run 326aa35891a2 真实回归",
+      "note": "整链与研究报告均以真实运行产物为验收依据"
+    },
+    {
+      "link_id": "BR-012",
+      "rule_id": "UR-002",
+      "req_id": "FR-005",
+      "relation": "constrains",
+      "evidence": "driver/maintenance/cleanup-data.mjs dry-run 默认",
+      "note": "财经数据保留优先于清理，任何删除必须先备份并保留真实来源"
+    }
+  ],
+  "requirement_data_bridge": [
+    {
+      "link_id": "RD-001",
+      "req_id": "FR-001",
+      "asset_id": "FA-001",
+      "relation": "reads",
+      "evidence": "driver/interfaces/entry.mjs → driver/engines/* → data/market",
+      "note": "研究入口与引擎读取行情数据"
+    },
+    {
+      "link_id": "RD-002",
+      "req_id": "FR-001",
+      "asset_id": "FA-002",
+      "relation": "reads",
+      "evidence": "driver/engines/stock/core.mjs → per_stock / data/financial",
+      "note": "个股研究读取财务 parquet 数据"
+    },
+    {
+      "link_id": "RD-003",
+      "req_id": "FR-001",
+      "asset_id": "FA-004",
+      "relation": "writes",
+      "evidence": "data/research/<runId>/report.md + verdict.json",
+      "note": "统一入口运行后写入正式研究 run"
+    },
+    {
+      "link_id": "RD-004",
+      "req_id": "FR-003",
+      "asset_id": "FA-004",
+      "relation": "reads",
+      "evidence": "webui/index.html buildResearchManifest / data/research/<runId>",
+      "note": "报告清单展示研究 run 真实产物"
+    },
+    {
+      "link_id": "RD-005",
+      "req_id": "FR-003",
+      "asset_id": "FA-005",
+      "relation": "reads",
+      "evidence": "data/research/archive/index.jsonl",
+      "note": "面板从归档索引选择最新研究 run"
+    },
+    {
+      "link_id": "RD-006",
+      "req_id": "FR-005",
+      "asset_id": "FA-001",
+      "relation": "protects",
+      "evidence": "data/CLEANUP-RULES.md §3; cleanup-data.mjs PROTECTED_PREFIXES",
+      "note": "财经数据保持要求保护行情数据"
+    },
+    {
+      "link_id": "RD-007",
+      "req_id": "FR-005",
+      "asset_id": "FA-002",
+      "relation": "protects",
+      "evidence": "data/CLEANUP-RULES.md §3; cleanup-data.mjs PROTECTED_PREFIXES",
+      "note": "财经数据保持要求保护财务数据"
+    },
+    {
+      "link_id": "RD-008",
+      "req_id": "FR-005",
+      "asset_id": "FA-003",
+      "relation": "protects",
+      "evidence": "data/CLEANUP-RULES.md §3",
+      "note": "审计证据台账不得被清理"
+    },
+    {
+      "link_id": "RD-009",
+      "req_id": "FR-006",
+      "asset_id": "FA-007",
+      "relation": "writes",
+      "evidence": "driver/reporting/fs_report.mjs → data/reports/<date>/",
+      "note": "整链 7 件报告写入 data/reports"
+    },
+    {
+      "link_id": "RD-010",
+      "req_id": "FR-005",
+      "asset_id": "FA-006",
+      "relation": "protects",
+      "evidence": "data/CLEANUP-RULES.md §3; data/research/ingest 保留",
+      "note": "财经数据保持要求保护采集入库数据"
+    }
+  ],
+  "financial_data_assets": [
+    {
+      "asset_id": "FA-001",
+      "path": "data/market",
+      "category": "market",
+      "retention_class": "permanent"
+    },
+    {
+      "asset_id": "FA-002",
+      "path": "data/financial",
+      "category": "financial",
+      "retention_class": "permanent"
+    },
+    {
+      "asset_id": "FA-003",
+      "path": "data/evidence",
+      "category": "evidence",
+      "retention_class": "permanent"
+    },
+    {
+      "asset_id": "FA-004",
+      "path": "data/research",
+      "category": "research",
+      "retention_class": "run-scoped"
+    },
+    {
+      "asset_id": "FA-005",
+      "path": "data/research/archive",
+      "category": "archive",
+      "retention_class": "permanent"
+    },
+    {
+      "asset_id": "FA-006",
+      "path": "data/research/ingest",
+      "category": "ingest",
+      "retention_class": "permanent"
+    },
+    {
+      "asset_id": "FA-007",
+      "path": "data/reports",
+      "category": "reports",
+      "retention_class": "latest-and-evidence"
+    }
+  ]
+}

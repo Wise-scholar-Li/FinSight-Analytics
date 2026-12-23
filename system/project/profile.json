@@ -1,0 +1,13 @@
+{
+  "office": "fin-office",
+  "abbrev": "fin",
+  "_note": "FinSight 独立项目画像（T035-R3）。V3 B2：治理文档迁 analysts/governance；V3 C3：证据 03 迁 data/evidence，历史/架构文档迁 history/；V3 语义化改名：project-authority / pending-debt / user-goal / user-supplement / user-review / inbox-*；下列覆写字段相对 office 解析（../analysts/governance/...）。",
+  "requirements": "../analysts/governance/project-authority.md",
+  "pending": "../analysts/governance/pending-debt.md",
+  "userGoal": "../analysts/governance/user-goal.md",
+  "userSupplement": "../analysts/governance/user-supplement.md",
+  "userReview": "../analysts/governance/user-review.md",
+  "tempGoal": "../analysts/governance/inbox-goal.md",
+  "tempSupplement": "../analysts/governance/inbox-supplement.md",
+  "tempReview": "../analysts/governance/inbox-review.md"
+}

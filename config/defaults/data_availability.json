@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "note": "输入包 §11「数据可用性与核对提示」真源：把「不可用 / 未入包 / 待核」分清，并给出来源与核对方式。新增数据项只改本文件。",
+  "items": [
+    {
+      "item": "行情 / 宽度 / 估值 / 资金流 / 财务聚合",
+      "status": "已接入（口径受限）",
+      "source": "Tushare Parquet → DuckDB 聚合 → JSONL",
+      "location": "data/market/history/*.jsonl 与 data/financial/fundamentals-*.jsonl",
+      "use": "直接引用输入包 §6（37 项数值守卫）",
+      "verify": "宽度用 stk_limit 口径；PE/PB 仅计正值；资金流为 proxy"
+    },
+    {
+      "item": "逐股行情 / PE / PB / 资金流 / 财务明细",
+      "status": "源库有 · 本包未桥接",
+      "source": "Tushare Parquet（daily / daily_basic / moneyflow / fina_indicator / cashflow）",
+      "location": "data/market/<数据集>/**/*.parquet 与 data/financial/{fina_indicator,cashflow,income,balancesheet}/**/*.parquet",
+      "use": "按 ts_code 查询（DuckDB / market.cli）→ 不进入本期 AI 报告",
+      "verify": "逐股口径，不可与全市场中位数或行业聚合混用"
+    },
+    {
+      "item": "行业五维评分（订单 / 库存 / 加工费）",
+      "status": "无免费源",
+      "source": "—",
+      "location": "—",
+      "use": "仅「估值交易」维有数据；其余维写「未评分」",
+      "verify": "季度人工补数：industry.<行业>.<指标>（value/unit/period/publish_date/source/proxy/status）"
+    },
+    {
+      "item": "医药出海授权（行业月度汇总）",
+      "status": "低置信度（已引用）",
+      "source": "公开报道 / 蒲公英资讯（微信，H1 汇总；两篇同源）；单票公告可由 eastmoney announcement API 抓取",
+      "location": "data/market/ai_search_candidates.jsonl（SEARCHED_AI）；单票样本：data/reports/<date>/*stock-research-*.jsonl",
+      "use": "已进入报告：H1 首付款≈50 亿美元 ÷6 ≈ 8.3 亿美元/月，标【低置信度】；可直接使用，核验只提升置信度",
+      "verify": "两篇均为微信转载（同域名）→ 不算独立交叉；需官方/交易所或第二独立域名核验后升级"
+    },
+    {
+      "item": "PMI / GDP",
+      "status": "可用 · 待抽检",
+      "source": "东财 datacenter → ai_search_candidates.jsonl",
+      "location": "data/market/ai_search_candidates.jsonl",
+      "use": "引用时标【待测】，不升【已确认】",
+      "verify": "与统计局原表抽检一次（季调 / 累计同比口径）"
+    },
+    {
+      "item": "DRAM 合约价 / 铜冶炼 TC",
+      "status": "人工补数 · 待测",
+      "source": "TrendForce 新闻稿（区间中值）/ SMM",
+      "location": "data/market/manual.jsonl",
+      "use": "引用时标【待测】+ proxy",
+      "verify": "核对发布日、区间中值口径与单位"
+    }
+  ]
+}

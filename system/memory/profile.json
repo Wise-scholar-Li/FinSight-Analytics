@@ -1,0 +1,9 @@
+{
+  "store": "system/memory/store",
+  "db": "system/memory/store/memory.db",
+  "seed": "system/memory/seed/memory-seed.json",
+  "summary": "system/memory/store/memory-summary.json",
+  "evidence": "data/evidence/03-fin-evidence.md",
+  "pending": "analysts/governance/pending-debt.md",
+  "_note": "FinSight 记忆体本地布局（相对仓库根）；FINSIGHT_MEMORY_DIR 可覆盖 store。DB=用户规则/功能需求/规则需求桥接/财经数据保留；seed=分层种子定义；仅本目录使用，不新增外部记忆体目录。"
+}

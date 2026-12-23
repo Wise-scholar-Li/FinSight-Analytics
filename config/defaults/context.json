@@ -1,0 +1,54 @@
+{
+  "_readme": "轻量上下文控制（脱离 AI-OS 也可用）。真源=本文件；实现=ui/app.py(已删 2026-10-27) `build_simple_context()`。",
+  "_rule": "三层来源：固定层（每次必传，不筛选）+ 会话层（同 session 最近 N 条）+ 数据层（同 session/近期 + 相关性 Top K）；排除：其他会话 / 过期 / 无关领域 / 未核验当事实。每段带【来源｜session｜时间｜证据】标记。",
+  "fixed": {
+    "system_prompt": {
+      "enabled": true,
+      "max_tokens": 500,
+      "text": "你是 31-finance 金融分析助手助手。只依据随附的本地数据与判据作答；缺失即 None，禁止编造；人工/未核验数据标【待测】；结尾写：本输出不构成投资建议。"
+    },
+    "task": {
+      "enabled": true,
+      "max_tokens": 200,
+      "text": "当前任务：按用户本条提问作答；若涉及报告，须符合 data/reports/TEMPLATE-finance.md 的格式。"
+    }
+  },
+  "session": {
+    "chat_history": {
+      "enabled": true,
+      "max_items": 5,
+      "filter": "same_session + recent",
+      "max_tokens": 1200
+    },
+    "business_data": {
+      "enabled": true,
+      "max_items": 5,
+      "filter": "recent + relevance",
+      "max_tokens": 2500,
+      "_note": "业务数据为全局（非会话级）→ 按「近期 + 与 query 相关」筛选；标记里记录本次使用的 session。"
+    },
+    "tool_output": {
+      "enabled": true,
+      "max_items": 1,
+      "filter": "same_session + recent + relevant",
+      "max_tokens": 1000
+    }
+  },
+  "exclude": [
+    "other_session",
+    "expired",
+    "irrelevant_domain",
+    "unverified_as_fact"
+  ],
+  "max_total_tokens": 4000,
+  "simple_chat_max_total_tokens": 3000,
+  "_data_globs": [
+    "data/market/macro.jsonl",
+    "data/market/history/index-daily.jsonl",
+    "data/market/market-level.jsonl",
+    "data/market/treasury.jsonl",
+    "data/market/manual.jsonl",
+    "data/market/earnings.jsonl"
+  ],
+  "_expire_days": 45
+}

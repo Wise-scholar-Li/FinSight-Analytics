@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence_row.schema.json",
+  "title": "证据行（research.py JSONL）",
+  "type": "object",
+  "required": [
+    "metric", "value", "unit", "period", "source_name", "source_url",
+    "retrieval_method", "verification_status", "status", "failure_reason",
+    "published_at", "retrieved_at", "raw_payload_hash", "row_hash",
+    "cache_path", "cache_kind", "verify_checks", "confidence",
+    "attempted_sources", "fallback_path"
+  ],
+  "properties": {
+    "metric": {"type": "string", "minLength": 1},
+    "value": {"type": ["number", "string", "null"]},
+    "unit": {"type": "string"},
+    "period": {"type": "string"},
+    "source_name": {"type": "string"},
+    "source_url": {"type": "string"},
+    "retrieval_method": {
+      "type": "string",
+      "enum": ["local_parquet", "derived", "web_search", "web_fetch",
+               "announcement_original", "skipped", "failed", "empty"]
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": ["trusted_local", "unverified", "verified", "rejected"]
+    },
+    "status": {"type": "string", "enum": ["ok", "partial", "empty", "error", "failed_all",
+                                          "no_results", "fetch_failed", "parse_failed",
+                                          "blocked", "source_unavailable", "insufficient_evidence"]},
+    "failure_reason": {"type": "string"},
+    "published_at": {"type": "string"},
+    "retrieved_at": {"type": "string"},
+    "raw_payload_hash": {"type": "string"},
+    "row_hash": {"type": "string"},
+    "cache_path": {"type": "string"},
+    "cache_kind": {"type": "string"},
+    "verify_checks": {"type": "array", "items": {"type": "string"}},
+    "confidence": {"type": ["string", "null"], "enum": ["high", "medium", "low", null]},
+    "attempted_sources": {"type": "array", "items": {"type": "string"}},
+    "fallback_path": {
+      "type": "string",
+      "enum": ["local_structured", "web_search", "announcement_original", "none"]
+    }
+  }
+}

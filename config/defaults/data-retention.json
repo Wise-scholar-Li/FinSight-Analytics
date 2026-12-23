@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "note": "FinSight data/ 清理与财经数据保留策略唯一机读真源；driver/maintenance/cleanup-data.mjs、driver/maintenance/backbone.mjs、system/memory/scripts/memory-db.mjs audit 共用。人类说明见 data/CLEANUP-RULES.md。",
+  "protected_prefixes": [
+    "data/market",
+    "data/financial",
+    "data/evidence",
+    "data/research/archive",
+    "data/research/ingest",
+    "data/research/history/compare-",
+    "data/research/p9",
+    "data/research/P9-acceptance-report.md",
+    "data/research/state/runs.jsonl",
+    "data/reports/TEMPLATE-finance.md",
+    "data/reports/latest-report.json",
+    "data/logs/runs.jsonl",
+    "data/logs/api_usage.jsonl",
+    "data/logs/actions.jsonl",
+    "data/logs/schedule-check.json"
+  ],
+  "protected_patterns": [
+    "^data/research/[0-9a-f]{12}(/|$)",
+    "^data/logs/sync-.*-last\\.json$"
+  ],
+  "permanent_assets": [
+    "data/market",
+    "data/financial",
+    "data/evidence",
+    "data/research/archive",
+    "data/research/ingest"
+  ],
+  "integrity_assets": [
+    "data/financial",
+    "data/market",
+    "data/research/archive",
+    "data/evidence"
+  ],
+  "retention_policies": {
+    "permanent": {
+      "delete_policy": "never-delete（清理器受保护）",
+      "policy_source": "config/defaults/data-retention.json; data/CLEANUP-RULES.md §3"
+    },
+    "run-scoped": {
+      "delete_policy": "保留全部 12 位 runId 正式 run；仅清理 state / replay / legacy 中间产物",
+      "policy_source": "config/defaults/data-retention.json; data/CLEANUP-RULES.md §1 / §2 / §3"
+    },
+    "latest-and-evidence": {
+      "delete_policy": "保留 latest-report 指向日期 + 证据台账引用日期；其余旧快照可清理",
+      "policy_source": "config/defaults/data-retention.json; data/CLEANUP-RULES.md §1 / §2 R4 / §3"
+    }
+  }
+}

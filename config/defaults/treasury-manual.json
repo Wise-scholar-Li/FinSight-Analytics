@@ -1,0 +1,19 @@
+{
+  "_readme": "30Y/10Y 美债人工录入兜底（fetch-treasury.ps1 读取）。仅当官方源（美国财政部 XML）不可用、或需临时修正时启用。裁定要求：人工数据必须记录录入人 + 录入时间 + 来源，保证可追溯。",
+  "_usage": [
+    "1. enabled 改为 true 才生效；false 时本文件被忽略（不影响官方源）。",
+    "2. date = 数据所属交易日（美国日期）；脚本会自动把 publish_date 记为 date+1（保守，防未来函数）。",
+    "3. source 建议写明来源（如 US-Treasury-DailyTreasuryYieldCurve / FRED-DGS30 / 手工抄录）。",
+    "4. evidence_level 建议：来源官方 = 已确认；二手渠道 = 待测。",
+    "5. 用完请把 enabled 改回 false，避免长期覆盖官方源。"
+  ],
+  "enabled": false,
+  "date": "2026-10-14",
+  "y30": 4.86,
+  "y10": 4.19,
+  "source": "US-Treasury-DailyTreasuryYieldCurve",
+  "evidence_level": "已确认",
+  "entered_by": "",
+  "entered_at": "",
+  "note": "示例值，enabled=false 时不生效"
+}

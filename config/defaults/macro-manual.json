@@ -1,0 +1,56 @@
+{
+  "_readme": "P1 人工录入兜底（fetch-macro-p1.ps1 读取）。用于**无公开零依赖源**的指标（当前：铜 TC）。字段不可省：metric / value / data_period / publish_date。",
+  "_usage": [
+    "1. metric = 指标名（须与 config/criteria.json 中的 metric 一致），如 copper_tc。",
+    "2. data_period = 数据所属期（如 2026-10）；publish_date = 实际可得日（发布日对齐用，回放按此过滤）。",
+    "3. evidence_level 建议：官方/权威一手 = 已确认；二手或用户给定未核验 = 待测。",
+    "4. 若 evidence_level != 已确认，引用该指标的判据会在报告中自动降级证据级别（不冒充已确认）。",
+    "5. 填 entered_by / entered_at 以留痕。",
+    "6. P2 人工指标（无公开免费源）：填 value 即生效，判据随之可评估 ——",
+    "   · dram_contract_qoq（pct_qoq，季环比%）→ storage_price_up：>=+10 命中 / <0 反向",
+    "   · pharma_license_usd（usd_million，出海授权额）→ pharma_overseas：>=1000 命中 / <200 反向",
+    "7. 录入途径（采集脚本按序合并，后者覆盖前者）：① 本文件 entries；② UI「＋补数据」表单（写 data/market/manual.jsonl，证据级别固定待测）。",
+    "   value 仍为 null 的占位会被采集脚本自动跳过，不污染数据。"
+  ],
+  "entries": [
+    {
+      "metric": "copper_tc",
+      "value": -231.68,
+      "unit": "USD/t",
+      "data_period": "2026-10",
+      "publish_date": "2026-10-15",
+      "source": "用户给定判据（本系统未核验）",
+      "evidence_level": "待测",
+      "proxy": false,
+      "entered_by": "user",
+      "entered_at": "2026-10-15",
+      "note": "铜 TC 周度值；用户给定 -231.68，本系统无公开源可核验（东财相关报表不存在）。"
+    },
+    {
+      "metric": "dram_contract_qoq",
+      "value": null,
+      "unit": "pct_qoq",
+      "data_period": null,
+      "publish_date": null,
+      "source": "待补：无公开免费接口（TrendForce / CFM 闪存市场为付费或需人工核对）",
+      "evidence_level": "待测",
+      "proxy": false,
+      "entered_by": null,
+      "entered_at": null,
+      "note": "P2 待接入。填入本季合约价环比（%）后，『存储涨价』判据即可评估；value=null 时采集脚本自动跳过。"
+    },
+    {
+      "metric": "pharma_license_usd",
+      "value": null,
+      "unit": "million_usd",
+      "data_period": null,
+      "publish_date": null,
+      "source": "待补：无公开免费接口（医药魔方 / 药智网为付费或需人工核对）",
+      "evidence_level": "待测",
+      "proxy": false,
+      "entered_by": null,
+      "entered_at": null,
+      "note": "P2 待接入。填入本月出海授权总额（百万美元）后，『医药出海授权』判据即可评估；value=null 时采集脚本自动跳过。"
+    }
+  ]
+}

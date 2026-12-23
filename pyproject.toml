@@ -1,0 +1,24 @@
+# pyproject.toml — 31-finance 依赖声明（REQ-FIN-002）
+#
+# 依据：Human 2026-10-17 裁决「并入主 app 依赖」——
+#       「零依赖」原则**仅对 market 功能部分废止**；driver/calculation 等既有运行侧仍为零依赖 stdlib。
+# 用法（在项目根）：
+#     uv sync                      # 建立 .venv 并安装依赖
+#     python -m market.cli <子命令>  # 需设置 PYTHONPATH=driver/acquisition 或由 driver/core/paths 注入
+#
+# ⚠️ 本文件**不**把项目变成可安装包（package=false），仅为依赖管理。
+
+[project]
+name = "finance-engine"
+version = "0.1.0"
+description = "31-finance 金融分析引擎（既有运行侧 stdlib + Tushare 采集子系统）"
+requires-python = ">=3.12"
+dependencies = [
+    "tushare>=1.4.0",   # A 股日线 / 交易日历（唯一线上数据源）
+    "pyarrow>=17.0.0",  # Parquet 读写
+    "duckdb>=1.1.0",
+    "six>=1.16",        # tushare 运行时依赖（上游元数据遗漏）
+]
+
+[tool.uv]
+package = false

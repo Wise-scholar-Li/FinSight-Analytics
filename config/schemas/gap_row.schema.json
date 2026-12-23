@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gap_row.schema.json",
+  "title": "缺口行（gaps.jsonl）",
+  "type": "object",
+  "required": [
+    "date", "metric", "source", "status", "reason", "severity", "suggested",
+    "required_by", "unit", "cause_class", "owner", "acceptance",
+    "blocked_by", "fallback_path"
+  ],
+  "properties": {
+    "date": {"type": "string"},
+    "metric": {"type": "string", "minLength": 1},
+    "source": {"type": "string"},
+    "status": {"type": "string", "enum": ["OK", "MISSING", "SEARCHED_AI", "UNAVAILABLE"]},
+    "reason": {"type": "string"},
+    "severity": {"type": "string", "enum": ["high", "mid", "low"]},
+    "suggested": {"type": "string"},
+    "required_by": {"type": "array", "items": {"type": "string"}},
+    "unit": {"type": "string"},
+    "cause_class": {
+      "type": "string",
+      "enum": ["not_disclosed", "no_source", "low_confidence", "permission_denied"]
+    },
+    "owner": {
+      "type": "string",
+      "enum": ["tushare", "eastmoney", "websearch", "manual_entry", "none", "collector"]
+    },
+    "acceptance": {"type": "string"},
+    "blocked_by": {
+      "type": "string",
+      "enum": ["none", "public_source_absent", "paid_source", "permission", "disclosure", "volume_undecided"]
+    },
+    "fallback_path": {
+      "type": "string",
+      "enum": ["local_structured", "web_search", "announcement_original", "none"]
+    }
+  }
+}

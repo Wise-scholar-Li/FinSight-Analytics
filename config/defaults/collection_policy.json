@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "source_paths": {
+    "local_structured": {"label": "本地结构化源", "rank": 1},
+    "web_search": {"label": "联网搜索源", "rank": 2},
+    "announcement_original": {"label": "公告原文源", "rank": 3}
+  },
+  "search": {
+    "providers": ["bing", "sogou", "ddg"],
+    "max_results": 10,
+    "backoff_seconds": 1.0,
+    "timeout_seconds": 20,
+    "page_fetch_timeout_seconds": 15,
+    "page_fetch_max_chars": 4000,
+    "min_html_bytes": 1500,
+    "request_count_multiplier": 2,
+    "min_request_count": 20,
+    "raw_html_max_chars": 500000,
+    "snippet_body_fetch_below_chars": 60,
+    "captcha_markers": ["请输入验证码", "安全验证", "wappass", "unusual traffic", "verify you are human"]
+  },
+  "announcement": {
+    "page_size": 50,
+    "max_pages": 3,
+    "lookback_days_by_metric": {"pharma_license_usd": 1095},
+    "title_keywords_by_metric": {"pharma_license_usd": ["首付款", "授权", "许可", "里程碑"]},
+    "max_contents_by_metric": {"pharma_license_usd": 6}
+  },
+  "query_templates_by_metric": {
+    "pharma_license_usd": [
+      "{name} 授权 首付款 亿美元",
+      "{name} license-out upfront payment",
+      "{name} 公告 首付款 亿美元",
+      "创新药 BD 首付款 季度 总额 2026",
+      "中国创新药 对外授权 首付款 总额"
+    ]
+  },
+  "cache": {
+    "dir": "data/cache/search",
+    "ttl_days": 7
+  },
+  "confidence_rules": {
+    "multi_source_consistent": "high",
+    "official_announcement_single": "medium",
+    "search_snippet_only": "low"
+  },
+  "external_evidence_max_rows": 3,
+  "success_min_local_metrics": 5,
+  "contract_schema": {
+    "evidence": "config/schemas/evidence_row.schema.json",
+    "gaps": "config/schemas/gap_row.schema.json"
+  }
+}

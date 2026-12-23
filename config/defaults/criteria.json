@@ -1,0 +1,194 @@
+{
+  "version": "V0.02",
+  "generated_at": "2026-10-19",
+  "note": "判据真源。support/invalidate 为机器可判定规则；threshold_source=user-given 表示阈值由用户给定（本系统未独立核验）。data_status 标注数据接入状态：ok=已接入 / not_connected=未接入 / manual_required=需人工录入。direction：bullish=多头判据（成立指向看多）/ bearish=空头判据（成立指向看空）—— 仅用于方向性统计与解读，**不参与**五态判定（判定只看 support/invalidate）。",
+  "thresholds": {
+    "market_index_ref": 3754,
+    "turnover_weak": 13000,
+    "turnover_neutral_low": 13000,
+    "turnover_neutral_high": 15000,
+    "turnover_repair": 20000,
+    "treasury_y30_ref": 5.6
+  },
+  "default_watch_window_days": 5,
+  "state_rules": [
+    { "state": "修复", "min": 65 },
+    { "state": "磨底", "min": 45 },
+    { "state": "走弱", "min": 0 }
+  ],
+  "state_gate": {
+    "min_coverage": 40,
+    "confirm_days": 2,
+    "confidence_tiers": [
+      { "min_coverage": 80, "level": "已确认" },
+      { "min_coverage": 60, "level": "推演" },
+      { "min_coverage": 0, "level": "待测" }
+    ],
+    "note": "min_coverage：五维覆盖率低于该值视为数据严重不足，不下状态结论（返回「低置信」）。confirm_days：状态切换需连续确认的天数（迟滞），抑制日间抖动。confidence_tiers：按覆盖率给结论置信度标签，实现「结论置信度与数据完整度挂钩」。"
+  },
+  "criteria": [
+    {
+      "id": "market_repair",
+      "name": "大盘修复",
+      "thesis": "成交回到 2 万亿以上、且指数站上 MA20，才承认修复",
+      "direction": "bullish",
+      "support": [
+        { "metric": "turnover_total", "op": ">=", "value": 20000, "label": "两市成交 ≥ 2 万亿" },
+        { "metric": "above_ma20_000001", "op": "==", "value": true, "label": "上证站上 MA20" }
+      ],
+      "invalidate": [
+        { "metric": "index_close_000001", "op": "<", "value": 3754, "label": "上证跌破 3754" }
+      ],
+      "track": ["turnover_total", "above_ma20_000001", "index_close_000001"],
+      "monitorable": true,
+      "threshold_source": "user-given",
+      "data_status": "ok"
+    },
+    {
+      "id": "market_weak",
+      "name": "大盘走弱",
+      "thesis": "跌破 3754 且成交 < 1.3 万亿 → 调整延长",
+      "direction": "bearish",
+      "support": [
+        { "metric": "index_close_000001", "op": "<", "value": 3754, "label": "上证 < 3754" },
+        { "metric": "turnover_total", "op": "<", "value": 13000, "label": "成交 < 1.3 万亿" }
+      ],
+      "invalidate": [
+        { "metric": "turnover_total", "op": ">=", "value": 20000, "label": "成交回升 ≥ 2 万亿" }
+      ],
+      "track": ["index_close_000001", "turnover_total"],
+      "monitorable": true,
+      "threshold_source": "user-given",
+      "data_status": "ok"
+    },
+    {
+      "id": "breadth_weak",
+      "name": "市场宽度偏弱",
+      "thesis": "上涨占比 < 30% 属普跌结构",
+      "direction": "bearish",
+      "support": [
+        { "metric": "advance_ratio", "op": "<", "value": 30, "label": "上涨占比 < 30%" }
+      ],
+      "invalidate": [
+        { "metric": "advance_ratio", "op": ">=", "value": 55, "label": "上涨占比 ≥ 55%" }
+      ],
+      "track": ["advance_ratio", "up_count", "down_count"],
+      "monitorable": true,
+      "threshold_source": "framework",
+      "data_status": "ok"
+    },
+    {
+      "id": "volume_shrink",
+      "name": "量能萎缩",
+      "thesis": "VR20 < 0.8 表示量能显著低于近 20 日常态",
+      "direction": "bearish",
+      "support": [
+        { "metric": "vr20_000001", "op": "<", "value": 0.8, "label": "VR20 < 0.8" }
+      ],
+      "invalidate": [
+        { "metric": "vr20_000001", "op": ">=", "value": 1.2, "label": "VR20 ≥ 1.2" }
+      ],
+      "track": ["vr20_000001", "z20_000001"],
+      "monitorable": true,
+      "threshold_source": "framework",
+      "data_status": "ok"
+    },
+    {
+      "id": "discount_rate_pressure",
+      "name": "分母端贴现率压力",
+      "thesis": "30Y 美债高企 → 估值分母承压",
+      "direction": "bearish",
+      "support": [
+        { "metric": "treasury_y30", "op": ">=", "value": 5.6, "label": "30Y 美债 ≥ 5.6%" }
+      ],
+      "invalidate": [
+        { "metric": "treasury_y30", "op": "<", "value": 5.0, "label": "30Y 美债 < 5.0%" }
+      ],
+      "track": ["treasury_y30", "treasury_y10"],
+      "monitorable": true,
+      "threshold_source": "user-given",
+      "data_status": "ok"
+    },
+    {
+      "id": "storage_price_up",
+      "name": "存储涨价",
+      "thesis": "存储合约价环比双位数 → 半导体涨价逻辑成立",
+      "direction": "bullish",
+      "support": [
+        { "metric": "dram_contract_qoq", "op": ">=", "value": 10, "label": "合约价环比 ≥ +10%" }
+      ],
+      "invalidate": [
+        { "metric": "dram_contract_qoq", "op": "<", "value": 0, "label": "合约价环比转负" }
+      ],
+      "track": ["dram_contract_qoq"],
+      "monitorable": true,
+      "threshold_source": "framework",
+      "data_status": "not_connected"
+    },
+    {
+      "id": "upstream_price_up",
+      "name": "上游涨价（PPI）",
+      "thesis": "PPI 同比转正 → 上游涨价传导",
+      "direction": "bullish",
+      "support": [
+        { "metric": "ppi_yoy", "op": ">=", "value": 0, "label": "PPI 同比 ≥ 0" }
+      ],
+      "invalidate": [
+        { "metric": "ppi_yoy", "op": "<", "value": -2, "label": "PPI 同比 < -2%" }
+      ],
+      "track": ["ppi_yoy", "cpi_yoy"],
+      "monitorable": true,
+      "threshold_source": "framework",
+      "data_status": "ok"
+    },
+    {
+      "id": "earnings_confirm",
+      "name": "业绩兑现",
+      "thesis": "已披露样本的归母增速中位数转正 → 涨价 / 订单被业绩兑现（分子端验证）",
+      "direction": "bullish",
+      "support": [
+        { "metric": "earnings_profit_yoy", "op": ">=", "value": 0, "label": "归母增速中位数 ≥ 0" }
+      ],
+      "invalidate": [
+        { "metric": "earnings_profit_yoy", "op": "<", "value": -20, "label": "归母增速中位数 < -20%" }
+      ],
+      "track": ["earnings_profit_yoy", "earnings_revenue_yoy", "earnings_sample_count"],
+      "monitorable": true,
+      "threshold_source": "framework",
+      "data_status": "ok"
+    },
+    {
+      "id": "copper_tc_squeeze",
+      "name": "铜冶炼加工费挤压",
+      "thesis": "TC 深度负值 → 矿端紧、冶炼利润承压",
+      "direction": "bearish",
+      "direction_note": "分环节：对**冶炼**环节为空头（加工费被挤压）；对**矿端 / 上游**为相对利多 —— 禁止一概而论（同一产业链方向相反）",
+      "support": [
+        { "metric": "copper_tc", "op": "<=", "value": -200, "label": "TC ≤ -200" }
+      ],
+      "invalidate": [
+        { "metric": "copper_tc", "op": ">=", "value": 0, "label": "TC 回升至 ≥ 0" }
+      ],
+      "track": ["copper_tc"],
+      "monitorable": true,
+      "threshold_source": "user-given",
+      "data_status": "manual_required"
+    },
+    {
+      "id": "pharma_overseas",
+      "name": "医药出海授权",
+      "thesis": "出海授权额放大 → 创新药现金流改善",
+      "direction": "bullish",
+      "support": [
+        { "metric": "pharma_license_usd", "op": ">=", "value": 1000, "label": "单月授权额 ≥ 10 亿美元" }
+      ],
+      "invalidate": [
+        { "metric": "pharma_license_usd", "op": "<", "value": 200, "label": "授权额回落 < 2 亿美元" }
+      ],
+      "track": ["pharma_license_usd"],
+      "monitorable": false,
+      "threshold_source": "user-given",
+      "data_status": "not_connected"
+    }
+  ]
+}

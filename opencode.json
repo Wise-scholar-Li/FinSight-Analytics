@@ -1,0 +1,70 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "_note": "FinSight 项目配置（独立运行 · V1.1 FIN-V1-P2）。默认关闭非必要 MCP/技能/插件以节省 token；仅保留 finsight-research；按需用 system/opencode/capabilities.mjs 开启，失败须提示用户。",
+  "model": "deepseek/deepseek-flash",
+  "instructions": [
+    "AGENTS.md",
+    "system/rules/fin-review-policy.md",
+    "system/aios/rules/aios-global-agents.md",
+    "system/aios/rules/pipeline.md",
+    "system/aios/rules/task-grading.md",
+    "system/aios/rules/output-policy.md",
+    "system/aios/rules/standing.md"
+  ],
+  "skills": {
+    "paths": ["./analysts/skills", "./system/opencode/skills"]
+  },
+  "policies": [
+    {
+      "action": "skill.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "skill.use",
+      "resource": "finsight-research",
+      "effect": "allow"
+    },
+    {
+      "action": "skill.use",
+      "resource": "gwli_deploy",
+      "effect": "allow"
+    },
+    {
+      "action": "mcp.use",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ],
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "disabled": true
+      },
+      "memory": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-memory"
+        ],
+        "disabled": true
+      },
+      "sequential-thinking": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-sequential-thinking"
+        ],
+        "disabled": true
+      }
+    }
+  },
+  "plugins": [
+    "-aios-context-budget",
+    "-aios-context-router"
+  ]
+}

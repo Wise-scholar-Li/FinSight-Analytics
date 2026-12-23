@@ -1,0 +1,62 @@
+{
+  "enabled": true,
+  "provider": "auto",
+  "dataSource": "auto",
+  "filePath": null,
+  "windowSize": 10,
+  "appendToOutput": true,
+  "logToConsole": false,
+  "showEmoji": true,
+  "showCumulative": true,
+  "showCost": true,
+  "language": "zh-CN",
+  "reportMarker": "修改项",
+  "toastOnReport": false,
+  "emphasize": true,
+  "emphasizeStyle": "bold",
+  "abortThreshold": 0.5,
+  "fallbackModel": "zai-coding-plan/glm-5.3-flash",
+  "muteForSession": false,
+  "pricing": {
+    "enabled": true,
+    "provider": "deepseek",
+    "currency": "CNY",
+    "updated": "2026-09-28",
+    "pricing_version": "2026-10-14",
+    "source_url": "https://api-docs.deepseek.com/quick_start/pricing | https://open.bigmodel.cn/pricing",
+    "defaultModel": "deepseek-flash",
+    "providerModels": { "deepseek": "deepseek-flash", "glm": "glm-5.3-flash" },
+    "cacheWritePerMillion": 0.0,
+    "models": {
+      "deepseek-flash": { "offPeak": { "hit": 0.02, "miss": 1, "out": 4 }, "peak": { "hit": 0.04, "miss": 2, "out": 8 } },
+      "deepseek-v4-pro": { "offPeak": { "hit": 0.15, "miss": 4.5, "out": 13.5 }, "peak": { "hit": 0.30, "miss": 9, "out": 27 } },
+      "glm-5.3-flash": { "flat": { "hit": 0.23, "miss": 0.8, "out": 2.8 } },
+      "glm-5.3": { "flat": { "hit": 2, "miss": 8, "out": 28 } }
+    },
+    "periodRules": {
+      "timezone": "Asia/Shanghai",
+      "utcOffsetHours": 8,
+      "peakWindows": [
+        { "weekdays": [1, 2, 3, 4, 5], "start": "09:00", "end": "12:00" },
+        { "weekdays": [1, 2, 3, 4, 5], "start": "14:00", "end": "18:00" }
+      ],
+      "offPeak": "rest",
+      "holidayAware": false
+    },
+    "cacheHitPerMillion": 0.02,
+    "cacheMissPerMillion": 1.0,
+    "outputPerMillion": 4.0,
+    "peak": null,
+    "offPeak": null,
+    "offPeakHours": null
+  },
+  "thresholds": {
+    "goodRate": 0.8,
+    "warnRate": 0.5,
+    "confHigh": 0.8,
+    "confMid": 0.55,
+    "missWarn": null,
+    "missDominance": 2,
+    "coldStartRounds": 2
+  }
+}

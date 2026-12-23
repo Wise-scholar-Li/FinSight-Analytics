@@ -1,0 +1,20 @@
+{
+  "_readme": "国内区「口碑提示词」：驱动模型菜单 🇨🇳 组的内容 + 每行口碑注释。真源=本文件；实现=driver/calculation/model_config.py `load_model_picks()` / `_picked_rows()`。",
+  "_rule": "国内区挑选标准（用户裁定 2026-10-17）：① 只保留各厂商「最新版本 + 前 3 个版本」，老版本剔除；② 在保留版本内，按【口碑好 / 性能强 / 稳定 / 性价比高】选代表模型（Pro=能力旗舰，Flash=性价比主力）；③ 模型必须同时满足：存在于本机注册表（~/.cache/opencode/models.json）**且 `status` 不是 `deprecated`**——否则 opencode `/models` 不会列出，UI 会出现「前端有、后端无」的不匹配；不存在 / 已弃用一律跳过（数据驱动，禁止硬编造）；④ 口碑由联网检索 + 社区反馈提炼，标【待核验】，非厂商官方数据。",
+  "_update": "更新流程（第 3 条 · 本地优先，联网仅在有更新时触发）：① 先跑本地指令读注册表，比对 picks 的 (provider, model) 是否仍存在、`status` 是否变为 deprecated、是否出现新版本——PS: (Get-Content \"$env:USERPROFILE\\.cache\\opencode\\models.json\" -Raw | ConvertFrom-Json).<provider>.models.PSObject.Properties | Select Name, @{n='status';e={$_.Value.status}}, @{n='rel';e={$_.Value.release_date}}；② 若有新增版本 → 用免费 AI 或联网检索查新模型口碑；③ 按 _rule 更新本文件（保留最新+前3版本、剔除 deprecated），即完成「提示词」更新。哪个更快用哪个（本地比对优先）。",
+  "_evidence": "口碑来源：Artificial Analysis 智能指数 / GDPval-AA、SuperCLUE 中文智能体终端编程榜、302.AI / 智东西 / eesel 等评测 + 社区反馈（2026-08~10 联网检索）；标【待核验】。",
+  "updated": "2026-10-17",
+  "picks": [
+    { "provider": "deepseek", "model": "deepseek-v4-pro", "note": "能力旗舰（V4 Pro，$0.66/$1.98）·开源智能体第一（GDPval-AA 1554）；代码/长程最稳，贵且 token 消耗大" },
+    { "provider": "deepseek", "model": "deepseek-flash",  "note": "性价比主力（V4.1 Flash，$0.15/$0.6）·速度与 token 控制好，日常首选；脚本默认路由 primary" },
+
+    { "provider": "zai", "model": "glm-5.3",       "note": "旗舰·开源编程 SOTA，AA 智能指数 60（全球第 8），1M 上下文；输出啰嗦、账单偏高" },
+    { "provider": "zai", "model": "glm-5.3-flash", "note": "轻量·性价比高，日常问答/分析够用" },
+    { "provider": "zai", "model": "glm-5.2",       "note": "上代旗舰·工程稳定，参数效率高" },
+    { "provider": "zai", "model": "glm-5.1",       "note": "上上代旗舰·agentic 表现好，稳" },
+    { "provider": "zai", "model": "glm-5",         "note": "均衡·token 成本控制好，无明显短板" },
+
+    { "provider": "xiaomi", "model": "mimo-v2.6-pro",   "note": "能力旗舰·AA 46 开源第一、SuperCLUE 中文智能体终端编程第一；全模态 1M，价高" },
+    { "provider": "xiaomi", "model": "mimo-v2.6-flash", "note": "性价比之王（¥1/¥2 每百万）·速度最快，日常主力" }
+  ]
+}

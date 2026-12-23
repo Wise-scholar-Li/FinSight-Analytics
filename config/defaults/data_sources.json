@@ -1,0 +1,89 @@
+{
+  "_readme": "数据源注册表：需求解析时判断指标可得性。type: api=公开接口 / manual=人工录入 / none=未接入。",
+  "updated": "2026-10-15",
+  "sources": {
+    "index_daily": {
+      "type": "api",
+      "collector": "data_fetchers/fetch-index-history.ps1",
+      "metrics": [
+        "index_close",
+        "index_ma"
+      ],
+      "evidence_level": "已确认"
+    },
+    "market_breadth": {
+      "type": "api",
+      "collector": "data_fetchers/fetch-market-breadth.ps1",
+      "metrics": [
+        "up_down_ratio",
+        "limit_up",
+        "limit_down",
+        "broken"
+      ],
+      "evidence_level": "已确认"
+    },
+    "treasury_yields": {
+      "type": "api",
+      "collector": "data_fetchers/fetch-treasury.ps1",
+      "metrics": [
+        "us30y",
+        "us10y"
+      ],
+      "evidence_level": "已确认"
+    },
+    "macro_ppi_cpi": {
+      "type": "api",
+      "collector": "data_fetchers/fetch-macro-p1.ps1",
+      "metrics": [
+        "ppi_yoy",
+        "cpi_yoy"
+      ],
+      "evidence_level": "已确认"
+    },
+    "earnings_report": {
+      "type": "api",
+      "collector": "data_fetchers/fetch-macro-p1.ps1",
+      "metrics": [
+        "earnings_profit_yoy"
+      ],
+      "evidence_level": "已确认"
+    },
+    "copper_tc": {
+      "type": "manual",
+      "collector": "data_fetchers/fetch-macro-p1.ps1",
+      "manual_files": [
+        "config/defaults/macro-manual.json",
+        "data/market/manual.jsonl"
+      ],
+      "evidence_level": "待测"
+    },
+    "dram_contract_qoq": {
+      "type": "manual",
+      "collector": "data_fetchers/fetch-macro-p1.ps1",
+      "manual_files": [
+        "config/defaults/macro-manual.json",
+        "data/market/manual.jsonl"
+      ],
+      "evidence_level": "待测",
+      "criteria": [
+        "storage_price_up"
+      ],
+      "unit": "pct_qoq",
+      "note": "P2 人工录入：TrendForce/CFM 为付费源，无公开接口 → 录入后判据 storage_price_up 可评估（>=+10% 命中 / <0 反向）"
+    },
+    "pharma_license_usd": {
+      "type": "manual",
+      "collector": "data_fetchers/fetch-macro-p1.ps1",
+      "manual_files": [
+        "config/defaults/macro-manual.json",
+        "data/market/manual.jsonl"
+      ],
+      "evidence_level": "待测",
+      "criteria": [
+        "pharma_overseas"
+      ],
+      "unit": "usd_million",
+      "note": "P2 人工录入：医药魔方/药智网为付费源 → 录入后判据 pharma_overseas 可评估（>=1000 命中 / <200 反向）"
+    }
+  }
+}

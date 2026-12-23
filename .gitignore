@@ -3,9 +3,9 @@
 *.zip
 *.bin
 *.7z
-releases/
+/releases/
 
-# 任何形式的开发工程残留
+# 开发工程残留（不应出现在公开快照）
 opencode-webui-source/
 node_modules/
 .venv/
@@ -15,8 +15,6 @@ venv/
 /data/
 /history/
 /proj-design/
-/release/scripts/
-/driver/tests/
 
 # 密钥与本地配置
 config/secrets/

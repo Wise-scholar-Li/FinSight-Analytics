@@ -1,0 +1,202 @@
+{
+  "version": 2,
+  "target_id": "target-cn-a-daily-2026-11-18-v2",
+  "market": "cn_a",
+  "universe": {
+    "type": "market_wide",
+    "description": "全 A 股（按交易日整表采集）+ 主要指数",
+    "index_codes": [
+      "000001.SH",
+      "399001.SZ",
+      "399006.SZ"
+    ]
+  },
+  "date_range": {
+    "mode": "single_day",
+    "asof": null,
+    "lookback_days": 0
+  },
+  "collection_mode": "incremental",
+  "scope_decision": {
+    "decided_by": "用户 2026-11-18",
+    "included": [
+      "market",
+      "valuation",
+      "moneyflow",
+      "limit_moves",
+      "financial_statements",
+      "industry"
+    ],
+    "deferred": [
+      "macro"
+    ],
+    "note": "第一版目标全纳入；允许部分缺失 → PARTIAL，不整体失败"
+  },
+  "datasets": {
+    "market_level": {
+      "enabled": true,
+      "required": true,
+      "core": true,
+      "cadence": "daily",
+      "aliases": [
+        "market-level"
+      ],
+      "interfaces": [
+        "index_daily"
+      ],
+      "files": [
+        "data/market/history/index-daily.jsonl"
+      ],
+      "required_fields": [
+        "date",
+        "close"
+      ],
+      "note": "G-01：来源 = index_daily（指数日线），非 daily"
+    },
+    "financial_indicators": {
+      "enabled": true,
+      "required": true,
+      "core": false,
+      "cadence": "quarterly",
+      "interfaces": [
+        "fina_indicator",
+        "cashflow"
+      ],
+      "files": [
+        "data/financial/fundamentals-industry.jsonl"
+      ],
+      "required_fields": [
+        "industry",
+        "period",
+        "roe_median"
+      ],
+      "aggregated": true,
+      "note": "D-012 实测：该文件是「行业财务质量聚合」（fina_indicator+cashflow 汇总），字段=industry/period/roe_median"
+    },
+    "industry_class": {
+      "enabled": true,
+      "required": false,
+      "core": false,
+      "cadence": "daily",
+      "interfaces": [
+        "daily",
+        "stock_basic"
+      ],
+      "files": [
+        "data/market/history/industry-daily.jsonl"
+      ],
+      "required_fields": [
+        "industry",
+        "date"
+      ],
+      "aggregated": true,
+      "note": "G-02：daily 全市场聚合 + stock_basic 关联（双来源，缺一即 PARTIAL）"
+    },
+    "valuation": {
+      "enabled": true,
+      "required": false,
+      "core": false,
+      "cadence": "daily",
+      "interfaces": [
+        "daily_basic"
+      ],
+      "files": [
+        "data/market/history/valuation-daily.jsonl"
+      ],
+      "required_fields": [
+        "date",
+        "trade_date",
+        "pe_median",
+        "pb_median"
+      ],
+      "aggregated": true,
+      "note": "S2-07：真实落盘字段为市场中位数快照（非逐股）；export-valuation 产出"
+    },
+    "moneyflow": {
+      "enabled": true,
+      "required": false,
+      "core": false,
+      "cadence": "daily",
+      "interfaces": [
+        "moneyflow"
+      ],
+      "files": [
+        "data/market/history/moneyflow-daily.jsonl"
+      ],
+      "required_fields": [
+        "date",
+        "trade_date",
+        "net_mf_amount_yi"
+      ],
+      "aggregated": true,
+      "note": "S2-07：真实落盘字段为资金净流入快照；export-moneyflow 产出"
+    },
+    "limit_moves": {
+      "enabled": false,
+      "required": false,
+      "core": false,
+      "cadence": "daily",
+      "interfaces": [
+        "stk_limit"
+      ],
+      "files": [
+        "data/market/history/limit-daily.jsonl"
+      ],
+      "required_fields": [
+        "ts_code",
+        "trade_date",
+        "up_limit",
+        "down_limit"
+      ],
+      "note": "S2-07：**无 export 桥接**（stk_limit 仅 sync → parquet）→ 待补桥接后启用（G-07）"
+    },
+    "financial_statements": {
+      "enabled": false,
+      "required": false,
+      "core": false,
+      "cadence": "quarterly",
+      "interfaces": [
+        "income",
+        "balancesheet"
+      ],
+      "files": [
+        "data/financial/financials-statements.jsonl"
+      ],
+      "required_fields": [
+        "ts_code",
+        "end_date",
+        "revenue",
+        "total_assets"
+      ],
+      "note": "S2-07：**无 export 桥接**（income/balancesheet 仅 sync → parquet）→ 待补桥接后启用（G-07）"
+    }
+  },
+  "modules": {
+    "market_trend": {
+      "requires": [
+        "market_level"
+      ]
+    },
+    "fundamental": {
+      "requires": [
+        "financial_indicators"
+      ]
+    },
+    "industry_cmp": {
+      "requires": [
+        "industry_class"
+      ],
+      "on_missing": "skip"
+    }
+  },
+  "source_policy": {
+    "primary": "tushare",
+    "fallback_allowed": false,
+    "on_failure": "partial"
+  },
+  "update_policy": {
+    "mode": "incremental",
+    "on_missing": "refill",
+    "duplicate": "upsert"
+  }
+}

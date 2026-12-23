@@ -1,0 +1,97 @@
+{
+  "_readme": "31-finance 参数总配置 —— 非程序员也能改。只改本文件即可，采集脚本自动读取。",
+
+  "_修改策略": [
+    "1. 只改英文双引号 \" \" 里的内容；不要删改 { } [ ] : , 这些符号。",
+    "2. 每项之间用英文逗号 , 分隔；最后一项后面【不要】逗号。",
+    "3. 中文 / 网址要放在双引号内，例如 \"深圳\" / \"https://...\"。",
+    "4. 改完直接保存即生效（下次跑批读取）；改前建议把本文件复制一份备份。",
+    "5. 不确定的段落整段保留，不要删除；删错会导致对应数据源不可用（其它源不受影响）。"
+  ],
+
+  "_常用改动示例": {
+    "换/加城市": "改 weather.cities：加一行 { \"name\": \"城市\", \"latitude\": 纬度, \"longitude\": 经度 }",
+    "换关注板块": "改 finance.sector.focus_keywords，关键词之间用 | 连接",
+    "改自选股": "改 finance.watchlist：每行 { \"code\": \"6位代码\", \"name\": \"名称\" }；只填代码原样，不用管 secid",
+    "加新闻源": "在 news.embedded 或 news.aitech 里加一行 { \"name\": \"名称\", \"url\": \"RSS地址\" }",
+    "开短视频分发": "把 platforms.channels 里 \"type\": \"short_video\" 的那行 \"enabled\" 改成 true"
+  },
+
+  "weather": {
+    "_说明": "天气：城市列表。latitude=纬度，longitude=经度；days=预报天数。",
+    "days": 5,
+    "cities": [
+      { "name": "深圳", "latitude": 22.5455, "longitude": 114.0683 },
+      { "name": "重庆", "latitude": 29.5603, "longitude": 106.5577 },
+      { "name": "长沙", "latitude": 28.2282, "longitude": 112.9388 },
+      { "name": "郑州", "latitude": 34.7578, "longitude": 113.6486 },
+      { "name": "望奎", "latitude": 46.8321, "longitude": 126.4766 }
+    ]
+  },
+
+  "finance": {
+    "_说明": "金融：指数 / 主力资金 / 板块 / 自选股 / 隔夜外盘 / 两市成交额。secid 规则：1.=沪市，0.=深市，100.=外盘指数。focus_keywords 用 | 连接。",
+    "indices": [
+      { "name": "上证指数", "secid": "1.000001" },
+      { "name": "深证成指", "secid": "0.399001" },
+      { "name": "创业板指", "secid": "0.399006" }
+    ],
+    "main_fund": { "fs": "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23", "top": 5 },
+    "sector": {
+      "fs": "m:90+t:2",
+      "fetch": 100,
+      "top": 10,
+      "focus_top": 8,
+      "focus_keywords": "半导体|消费电子|新能源|人工智能|AI|光伏|电池|软件|通信|电子|芯片"
+    },
+    "watchlist": [
+      { "code": "600021", "name": "上海电力" },
+      { "code": "603893", "name": "瑞芯微" },
+      { "code": "000001", "name": "平安银行" },
+      { "code": "000063", "name": "中兴通讯" },
+      { "code": "301638", "name": "南网数字" },
+      { "code": "002230", "name": "科大讯飞" }
+    ],
+    "abroad": [
+      { "name": "纳斯达克", "secid": "100.NDX" },
+      { "name": "道琼斯", "secid": "100.DJIA" },
+      { "name": "标普500", "secid": "100.SPX" }
+    ],
+    "turnover": { "label": "两市成交额", "secids": [ "1.000001", "0.399106" ] }
+  },
+
+  "news": {
+    "_说明": "新闻：per_feed=每个源取前几条；embedded=嵌入式源，aitech=AI·科技源；keywords 供 AI 筛选。",
+    "per_feed": 6,
+    "embedded": [
+      { "name": "Hackaday", "url": "https://hackaday.com/blog/feed/" },
+      { "name": "EE Times", "url": "https://www.eetimes.com/feed/" },
+      { "name": "embedded.com", "url": "https://www.embedded.com/feed/" }
+    ],
+    "aitech": [
+      { "name": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index" },
+      { "name": "TechCrunch", "url": "https://techcrunch.com/feed/" },
+      { "name": "The Verge", "url": "https://www.theverge.com/rss/index.xml" },
+      { "name": "Hacker News", "url": "https://news.ycombinator.com/rss" }
+    ],
+    "keywords": {
+      "embedded": ["嵌入式系统", "MCU", "RISC-V", "ARM Cortex", "边缘计算", "半导体", "RTOS", "嵌入式 Linux"],
+      "ai": ["AI", "大模型", "LLM", "人工智能", "芯片"]
+    }
+  },
+
+  "calendar": {
+    "_说明": "财经日历：days_ahead=关注未来几天的新股申购（东方财富）。",
+    "days_ahead": 7
+  },
+
+  "platforms": {
+    "_说明": "分发渠道（预留）。enabled=true 才启用；当前仅 file（落盘 data/reports/）。",
+    "channels": [
+      { "type": "file", "enabled": true, "note": "落盘 data/reports/（当前唯一启用）" },
+      { "type": "email", "enabled": false, "to": [] },
+      { "type": "wechat", "enabled": false, "target": "" },
+      { "type": "short_video", "enabled": false, "platform": "", "account": "" }
+    ]
+  }
+}

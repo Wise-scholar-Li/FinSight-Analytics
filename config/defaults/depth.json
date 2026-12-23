@@ -1,0 +1,21 @@
+{
+  "_readme": "分析深度配置 · 唯一真源。改这里即可（不用改代码），下次运行生效。",
+  "_说明": [
+    "scenes.<id>.days = 该场景分析窗口（交易日）；min_days = 低于此值判定『不足』（结论标【待测】）",
+    "bridge.backfill_days = 桥接回补窗口（日历日），应覆盖最长场景 + 节假日缓冲",
+    "bridge.max_calendar_days = 单次回补硬上限（防止一次扫全库、占满接口额度）",
+    "场景窗口同时决定：桥接深度判定 / 状态序列长度 / 输入包深度提示",
+    "scenes.<id>.bridge = 该场景需要桥接的数据集（breadth / industry / valuation / moneyflow）；未列出的不桥接",
+    "default_scene = 未指定场景时使用；未知场景名回退到它"
+  ],
+  "default_scene": "swing",
+  "scenes": {
+    "short": { "label": "短线 1~2 周", "days": 10, "min_days": 5,
+               "bridge": ["breadth", "industry", "moneyflow"] },
+    "swing": { "label": "波段 1 个月", "days": 22, "min_days": 15,
+               "bridge": ["breadth", "industry", "valuation", "moneyflow"] },
+    "macro": { "label": "宏观 6 个月+", "days": 120, "min_days": 60,
+               "bridge": ["breadth", "industry", "valuation", "moneyflow"] }
+  },
+  "bridge": { "backfill_days": 45, "max_calendar_days": 400 }
+}
