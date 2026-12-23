@@ -11,6 +11,7 @@
 5. **跨电脑测试铺垫**：新增根级只读烟测脚本 `Test-FinSight.ps1`（校验 `MANIFEST.json` SHA256、`.py=0`、分层环境检查、编译运行时探针、路由矩阵；`-Task` 可做入口路由或 `-ExecuteResearch` 真实研究，并写出 `data/test-reports/finsight-smoke-*.json` 证据）与测试手册 `CROSS-MACHINE-TEST.md`（用例 CM-01~CM-08、回填模板、判定口径、排障表）；公开仓库/Release 同步包含。
 6. **干净目录验收（本机）**：解压最终 ZIP → `Install-All.ps1` PASS（PASS=42 WARN=3 FAIL=0，WARN 仅为未填 Key/Token）；编译运行时 `--help` / freshness / stock_plan / `-m market.cli status` / `cli.py --help` / Node `entry.mjs --route-only` 均通过；包内 `.py=0`；`Test-FinSight.ps1` 在解压包上 PASS_WITH_WARNINGS（仅未填 Key 预期告警）。
 7. **卸载残留修复**：普通卸载会一并清理 `runtime/` 目录树，修复卸载后 `runtime/python/*` 空目录导致的残留告警；卸载后 `residual check: clean`，用户数据 `data/`、`config/secrets/` 保留。
+8. **发行目录统一**：发行包、`SHA256SUMS.txt`、文档副本与校验报告统一输出到 `release/` 根目录，打包暂存位于 `build/package/`；不再生成根级 `dist/` 目录。
 
 ## 已知限制（Preview 原因）
 

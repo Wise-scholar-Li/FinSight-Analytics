@@ -10,6 +10,7 @@
 - Installer suite + `requirements.lock` (22 packages, dev/optional).
 - Cross-machine test kit: `Test-FinSight.ps1` (MANIFEST SHA256 + environment + compiled runtime + routing smoke, optional research, JSON evidence) and `CROSS-MACHINE-TEST.md` (CM-01..CM-08, evidence template, verdict rules).
 - Clean-up: removed 12 unreferenced Python scripts from the production driver tree; rebuilt Nuitka runtime and re-packaged release assets.
+- Output layout: release artifacts (ZIP, `SHA256SUMS.txt`, release docs copy, verify report) now live directly under `release/`; package staging moved to `build/package/`; the root `dist/` directory is removed.
 
 ## 2.1.0-preview.0
 

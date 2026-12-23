@@ -111,7 +111,7 @@ node driver/archive/archive.mjs --rebuild                    # 索引重建
 | `system/`（aios / rules / opencode / budget / memory / project / runtime） | AI-OS 系统能力：路由（`system/aios-core/route-intent.mjs`）、规则副本、能力开关、计费、记忆体单一根（`system/memory/`：规则/需求/桥接/财经保留 + `store/memory.db`）、启动器运行时（`system/runtime/launcher/`） | |
 | `analysts/` | 研究规则唯一真源：governance / skills（`finsight-research`）/ p12 / workflows / templates / evidence | P11/P12 真实读取来源 |
 | `webui/` | FinSight 面板源码唯一真源：`index.html` / `preset.js`（标准输入文本目录 `FSPreset.catalog()` 与生成 / 当前会话自动注入提交 / Bridge 回退）/ `NOTICE.md`；标准文本清单见 `proj-design/standard-inputs.md`，空输入默认第一版日报（`fs_report.mjs`，目标/规则/补充数据见 `proj-design/first-version-analysis.md`） | 独立 UI/面板目录，不嵌套在 release 下 |
-| `release/` | 发布/构建工具：`scripts/{build,build-webui,build-node,package,check-env,check-package}.mjs/.ps1`、`scripts/launcher-install/`、`deploy/webui/`（含 `overlay/`、`server.mjs`、`webui-app.bin`）、`scripts/setup.*`、`scripts/setup-schedule.ps1` | 统一构建与白名单打包 |
+| `release/` | 发布/构建工具与发行产物：`scripts/{build,build-webui,build-node,package,check-env,check-package}.mjs/.ps1`、`scripts/launcher-install/`、`deploy/webui/`（含 `overlay/`、`server.mjs`、`webui-app.bin`）、`scripts/setup.*`、`scripts/setup-schedule.ps1`；根目录输出 ZIP、`SHA256SUMS.txt`、发行文档与校验报告 | 统一构建与白名单打包（发行产物与工具同目录，不再使用 `dist/`） |
 | `config/` | 配置层唯一归属：`defaults/`（规则/默认配置）、`schemas/`（契约）、`examples/.env.example`、`secrets/`（本地受保护，不入包） | 原 `finance_engine/` 已删除；密钥/本地 models.json 不入包 |
 | `data/evidence/` | 金融证据台账 `03-fin-evidence.md` 与 `research/2026-12-18-cycle1-battery.md` | 原 `fin-office/` 已移除；工程阶段报告归并至 `history/`（`architecture/finsight-v3-architecture.md`、`changes/v3-migration-and-cleanup.md`、`versions/finsight-2.x-releases.md`）；治理规则见 `analysts/governance/` |
 | `.opencode/`（薄入口） | 项目插件入口 / 能力开关 / 计费（`system/memory/` 为记忆与知识唯一根，不随包分发用户数据） | |
@@ -119,8 +119,7 @@ node driver/archive/archive.mjs --rebuild                    # 索引重建
 | `proj-design/` | 项目设计与分析结果记录：架构/组件/基础设施说明、ADR、验收清单、UI 评审、V1 基线与截图 | 历史分析档案，保留在项目根供查阅；截图不入库/不入包 |
 | `history/` | 工程历史：`architecture/finsight-v3-architecture.md`、`changes/v3-migration-and-cleanup.md`、`versions/finsight-2.x-releases.md`、`evidence/`、`archive/` | 与 `data/research/`、`data/evidence/` 职责分离 |
 | `.venv/` | Python 虚拟环境（自行创建，不随包分发） | 可删重装 |
-| `dist/` | 发布产物（`release/scripts/package.mjs` / `build.mjs` 按需生成；当前工作区已清理，不保留 ZIP/verify，需要发行包时重新构建） | 不随包 |
-| `build/` | 本地 Node Bundle 构建工作区（`build.mjs` 按需重新生成；当前已清理） | ignored，不随包 |
+| `build/` | 本地构建工作区：Node Bundle（`build/node/`）、Python Nuitka 产物（`build/python/`）、打包暂存（`build/package/finsight-<ver>/`） | ignored，不随包 |
 
 > 外部可选：`opencode` CLI（WebUI/会话/整链 AI 段需要）与重新编译官方 WebUI 时的上游源码（锁定 commit 见 `release/deploy/webui/webui-build.json`）；Release 运行只需要 `webui-app.bin`，不依赖 `opencode-webui-source/`。
 
@@ -144,8 +143,10 @@ node release/scripts/build.mjs --skip-webui  # 复用现有 webui-app.bin：Node
 node release/scripts/build-python.mjs        # 单独编译 Python 调度入口（Nuitka Standalone → build/python/dist/）
 node release/scripts/package.mjs             # 仅白名单打包（需已编译 Node/Python 入口与 WebUI 归档）
 node release/scripts/check-package.ps1       # 解压到临时目录校验（哈希 / 必含 / 禁入 / 无 .py 源码）
-node release/scripts/make-release-assets.mjs # 生成 dist/release/ 对外发行资产与 SHA256SUMS.txt
+node release/scripts/make-release-assets.mjs # 生成 release/ 对外发行资产（文档副本）与 SHA256SUMS.txt；ZIP 已在 release/FinSight-<ver>-Windows-x64.zip
 ```
+
+发行产物统一落在 `release/` 根目录：`FinSight-<ver>-Windows-x64.zip`、`SHA256SUMS.txt`、`FinSight-<ver>-Windows-x64.verify.json` 及发行文档副本；打包暂存位于 `build/package/finsight-<ver>/`，不再产生根级 `dist/` 目录。
 
 Python 调度与路径契约（WP2）：所有 Node/Python 子进程统一调用 `runtime/python/finsight-py.exe <driver/.../script.py> [args]` 或 `-m <module>`；项目根由 `FINSIGHT_ROOT` 传入并校验存在且可写。
 
@@ -155,4 +156,4 @@ WebUI 基线校验：源码快照 `package.json` version(`2.2.0`) + `bun.lock` S
 
 白名单 INCLUDE（v3）：业务运行代码（`driver` 仅非 `.py` 资源与 Node 产物；Python 由 `runtime/python/` 编译产物提供）、配置层（`config` defaults/schemas/examples）、系统层（`system` `.opencode` `analysts` `release/deploy/webui` 运行产物 + `launcher-install/uninstall-finsight.ps1`）、`webui` 面板与 NOTICE、根配置与文档。
 
-**硬排除**：`.venv`、`node_modules`、`.git`、`dist`、`release/packages`、用户数据 `data/*`（仅留 `data/reports/TEMPLATE-finance.md` 与空壳 `data/research/archive/{schema.json,index.jsonl}`）、`config/secrets/`（含 `.env`）与 `config/defaults/models.json`；构建/安装开发脚本（`release/scripts/*` 除卸载引擎）、`release/deploy/webui/overlay` 源码叠加层与 `preview.config.mjs`、`driver/tests`、`driver/diagnostics`、测试模块 `driver/acquisition/market/selftest.py`、`history/`、`opencode-webui-source/`、`system/opencode/skills`、旧顶层目录均不得入包。打包后脚本会断言禁入项未进入 STAGE。
+**硬排除**：`.venv`、`node_modules`、`.git`、`build`、`release/` 根级发行资产（ZIP/校验/文档副本）、`release/packages`、用户数据 `data/*`（仅留 `data/reports/TEMPLATE-finance.md` 与空壳 `data/research/archive/{schema.json,index.jsonl}`）、`config/secrets/`（含 `.env`）与 `config/defaults/models.json`；构建/安装开发脚本（`release/scripts/*` 除卸载引擎）、`release/deploy/webui/overlay` 源码叠加层与 `preview.config.mjs`、`driver/tests`、`driver/diagnostics`、测试模块 `driver/acquisition/market/selftest.py`、`history/`、`opencode-webui-source/`、`system/opencode/skills`、旧顶层目录均不得入包。打包后脚本会断言禁入项未进入 STAGE。
