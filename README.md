@@ -38,6 +38,14 @@ Get-FileHash .\FinSight-<version>-Windows-x64.zip -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
+已解压发行包后，可一键做只读烟测并生成证据 JSON（`data\test-reports\finsight-smoke-*.json`）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Test-FinSight.ps1
+```
+
+跨电脑 / 独立新机验收步骤、用例与回填模板见 `CROSS-MACHINE-TEST.md`。
+
 ## 状态说明
 
 当前版本为 **Preview**。编译型发行包（Python 以 Nuitka Standalone 编译为 `runtime/python/finsight-py.exe`，发行包内 `.py` 数量为 0）、干净目录安装与包校验已通过；独立新机功能验收（真实研究闭环）仍待完成，详见 `RELEASE-NOTES.md`。
@@ -51,6 +59,7 @@ Get-Content .\SHA256SUMS.txt
 | `SHA256SUMS.txt` | 发行资产 SHA256 清单 |
 | `Install-All.ps1` / `Install-Environment.ps1` / `Setup-Project.ps1` / `Check-Environment.ps1` | 安装 → 环境搭建 → 项目初始化 → 分层自检脚本 |
 | `Start-FinSight.ps1` / `Uninstall-FinSight.ps1` + `release/scripts/launcher-install/uninstall-finsight.ps1` | 启动脚本、卸载脚本与卸载引擎 |
+| `Test-FinSight.ps1` / `CROSS-MACHINE-TEST.md` | 干净机烟测/证据收集脚本与跨电脑测试手册（含用例、回填模板、判定口径） |
 | `VERSION` / `pyproject.toml` / `package.json` / `requirements.lock` / `opencode.json` | 项目元数据与配置（脚本定位项目根所需） |
 | `driver/` | 六类研究引擎与确定性运行时源码（Python 源码已编译为 `runtime/python/finsight-py.exe`，不公开 `.py`） |
 | `system/` | 规则、预算、记忆体脚本、启动器 |

@@ -61,7 +61,7 @@ foreach ($relRaw in $list) {
 $targets.Add($manifestPath)
 
 # extra trees: program dirs (+ user data dirs in Full mode)
-$programDirs = @('driver', 'system', 'analysts', 'release', 'webui', '.opencode', 'logs')
+$programDirs = @('driver', 'system', 'analysts', 'release', 'webui', '.opencode', 'logs', 'runtime')
 $userDirs = @('data', 'config')
 $cfgDir = Join-Path $projectRoot 'config'
 $venvDir = Join-Path $projectRoot '.venv'

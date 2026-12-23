@@ -3,18 +3,18 @@
 > 本目录由 `release/scripts/export-public.mjs` 从**私有开发工程**按白名单导出，**不是**开发工作树。
 > 私有开发工程（含 `opencode-webui-source/`、测试、构建缓存、运行数据、Git 历史）**不随本仓库公开**。
 
-- **来源 commit**：`75f37dc71f110e214ffda0111d1b413e05616d9f`（分支 `master`）
-- **导出时间**：2026-12-23T00:37:15.559Z
-- **文件数**：138
-- **总体积**：1.27 MB
+- **来源 commit**：`3b03cecfca0420541854ee7fc4b67724d0c0243d`（分支 `master`）
+- **导出时间**：2026-12-23T01:00:35.170Z
+- **文件数**：140
+- **总体积**：1.29 MB
 - **发行包**：`FinSight-2.1.0-Windows-x64.zip` 作为 GitHub Release 附件分发，**不入 Git**（见 `SHA256SUMS.txt`）
 
 ## 公开内容
 
 | 目录 / 文件 | 说明 |
 | :-- | :-- |
-| 根目录文档 | README / INSTALL / RELEASE-NOTES / CHANGELOG / LICENSE / SECURITY / THIRD-PARTY-NOTICES |
-| 安装与卸载脚本 | `Install-All.ps1` / `Install-Environment.ps1` / `Setup-Project.ps1` / `Check-Environment.ps1` / `Start-FinSight.ps1` / `Uninstall-FinSight.ps1` + `release/scripts/launcher-install/uninstall-finsight.ps1` |
+| 根目录文档 | README / INSTALL / RELEASE-NOTES / CHANGELOG / LICENSE / SECURITY / THIRD-PARTY-NOTICES / CROSS-MACHINE-TEST |
+| 安装与卸载脚本 | `Install-All.ps1` / `Install-Environment.ps1` / `Setup-Project.ps1` / `Check-Environment.ps1` / `Start-FinSight.ps1` / `Uninstall-FinSight.ps1` / `Test-FinSight.ps1` + `release/scripts/launcher-install/uninstall-finsight.ps1` |
 | 根元数据 | `VERSION` / `pyproject.toml` / `package.json` / `requirements.lock` / `opencode.json` |
 | `driver/` | 研究引擎与确定性运行时源码（Python 源码已编译为 `runtime/python/finsight-py.exe`） |
 | `system/` | 规则、预算、记忆体脚本、启动器、AI 守卫 |
@@ -27,14 +27,15 @@
 
 | 路径 | 大小 |
 | :-- | :-- |
-| `README.md` | 3282 B |
-| `INSTALL.md` | 14375 B |
-| `RELEASE-NOTES.md` | 2916 B |
-| `CHANGELOG.md` | 922 B |
+| `README.md` | 3730 B |
+| `INSTALL.md` | 15197 B |
+| `RELEASE-NOTES.md` | 4135 B |
+| `CHANGELOG.md` | 1325 B |
 | `LICENSE` | 373 B |
 | `SECURITY.md` | 598 B |
 | `THIRD-PARTY-NOTICES.md` | 886 B |
-| `SHA256SUMS.txt` | 653 B |
+| `CROSS-MACHINE-TEST.md` | 10851 B |
+| `SHA256SUMS.txt` | 741 B |
 | `VERSION` | 6 B |
 | `pyproject.toml` | 1015 B |
 | `package.json` | 69 B |
@@ -46,7 +47,8 @@
 | `Check-Environment.ps1` | 15775 B |
 | `Start-FinSight.ps1` | 1603 B |
 | `Uninstall-FinSight.ps1` | 1639 B |
-| `release/scripts/launcher-install/uninstall-finsight.ps1` | 11260 B |
+| `Test-FinSight.ps1` | 14632 B |
+| `release/scripts/launcher-install/uninstall-finsight.ps1` | 11271 B |
 | `driver/acquisition/data_fetchers/common-fetch.ps1` | 4192 B |
 | `driver/acquisition/data_fetchers/fetch-index-history.ps1` | 6368 B |
 | `driver/acquisition/data_fetchers/fetch-macro-p1.ps1` | 13093 B |

@@ -17,7 +17,7 @@
 
 ## 2. 安装（对外发行包 · 分两层）
 
-发行包根目录提供 6 个脚本（真源在 `release/scripts/`，打包时复制到根目录）：
+发行包根目录提供 7 个脚本（真源在 `release/scripts/`，打包时复制到根目录）：
 
 | 脚本 | 职责 |
 | :-- | :-- |
@@ -27,6 +27,7 @@
 | `Start-FinSight.ps1` | 启动 FinSight WebUI + Bridge（转调 `system/runtime/launcher/start.ps1 -Ui webui`） |
 | `Uninstall-FinSight.ps1` | 卸载程序（默认预览；`-Apply` 执行；始终保留 `data/` 与 `config/secrets/`） |
 | `Install-All.ps1` | 一键串联：环境安装 → 项目搭建 → 环境检查；支持 `-CheckOnly` |
+| `Test-FinSight.ps1` | 只读烟测与证据收集（MANIFEST SHA256、分层检查、编译运行时、路由/可选真实研究），输出 `data\test-reports\finsight-smoke-*.json`；支持 `-Task` / `-ExecuteResearch` / `-SkipManifest` |
 
 ```powershell
 cd <解压目录>
@@ -40,6 +41,16 @@ powershell -ExecutionPolicy Bypass -File .\Install-All.ps1
 
 安装后请编辑 `config/secrets/.env` 填入 `DEEPSEEK_API_KEY` / `TUSHARE_TOKEN`（已有配置不会被覆盖）。
 安装/初始化脚本均为幂等：重复执行不会删除用户数据，已有的 `.venv`、`.env`、`data/`、`history/` 不会被覆盖。
+
+安装后做一次只读烟测（也可用于后续跨电脑测试的证据收集）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Test-FinSight.ps1
+# 可选：带自然语言任务做入口路由/真实研究验证
+powershell -ExecutionPolicy Bypass -File .\Test-FinSight.ps1 -Task "分析宁德时代(300750.SZ)最近一年的营收与盈利能力" -ExecuteResearch
+```
+
+跨电脑测试用例、环境要求、结果回填模板与判定口径见 `CROSS-MACHINE-TEST.md`。
 
 ### 2.1 启动定制 WebUI 与任务接口
 
@@ -140,7 +151,7 @@ Python 调度与路径契约（WP2）：所有 Node/Python 子进程统一调用
 
 WebUI 基线校验：源码快照 `package.json` version(`2.2.0`) + `bun.lock` SHA256 + bun 1.4.4（源码以快照形式纳入主仓库，无独立 `.git` 时不再比对上游 commit）。
 
-发行资产：`requirements.lock`、`VERSION` 与 6 个安装脚本（从 `release/scripts/` 复制到发布包根目录）已纳入白名单；`MANIFEST.json` 记录逐文件 SHA256（`fileHashes`），`check-package.ps1` 解压后会校验。
+发行资产：`requirements.lock`、`VERSION` 与 7 个根级脚本（6 个安装/启动/卸载脚本 + `Test-FinSight.ps1`，从 `release/scripts/` 复制到发布包根目录）以及 `CROSS-MACHINE-TEST.md` 已纳入白名单；`MANIFEST.json` 记录逐文件 SHA256（`fileHashes`），`check-package.ps1` 解压后会校验。
 
 白名单 INCLUDE（v3）：业务运行代码（`driver` 仅非 `.py` 资源与 Node 产物；Python 由 `runtime/python/` 编译产物提供）、配置层（`config` defaults/schemas/examples）、系统层（`system` `.opencode` `analysts` `release/deploy/webui` 运行产物 + `launcher-install/uninstall-finsight.ps1`）、`webui` 面板与 NOTICE、根配置与文档。
 
